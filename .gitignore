@@ -1,0 +1,20 @@
+# VSCODE directory
+.vscode/
+
+# Build directory
+build/
+
+# Object files
+*.o
+
+# Executables
+*.out
+*.exe
+ash
+
+# Debug symbols
+*.dSYM/
+
+# Temporary files
+*.log
+*.tmp
