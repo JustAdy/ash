@@ -7,6 +7,7 @@
 #define ASH_RL_BUFSIZE 1024
 #define ASH_TOK_BUFSIZE 64
 #define ASH_TOK_DELIM " \t\r\n\a"
+#define ASH_PATH_BUFSIZE 256
 
 void ashLoop();
 char *ashReadLine();
@@ -49,10 +50,11 @@ void ashLoop()
     char *line;
     char **args;
     int status;
+    char *pathBuf = malloc(ASH_PATH_BUFSIZE);
 
     do
     {
-        printf("> ");
+        printf("%s> ", getcwd(pathBuf, ASH_PATH_BUFSIZE));
         line = ashReadLine();
         args = ashSplitLine(line);
         status = ashExecute(args);
@@ -63,50 +65,23 @@ void ashLoop()
 }
 
 
-// TODO: change to use getline()
 char *ashReadLine()
 {
-    int bufsize = ASH_RL_BUFSIZE;
-    int position = 0;
-    char *buffer = malloc(sizeof(char) * bufsize);
-    int c;
+    char *line = NULL;
+    ssize_t bufsize = 0; // have getline allocate a buffer for us
 
-    if (!buffer)
+    if (getline(&line, &bufsize, stdin) == -1)
     {
-        fprintf(stderr, "ash: allocation error\n");
-        exit(EXIT_FAILURE);
+        if (feof(stdin)) exit(EXIT_SUCCESS);  // We recieved an EOF 
+        
+        else  
+        {
+            perror("readline");
+            exit(EXIT_FAILURE);
+        }
     }
 
-    while (1)
-    {
-        c = getchar();
-
-        if (c == EOF || c == '\n')
-        {
-            buffer[position] = '\0';
-            return buffer;
-        }
-
-        else
-        {
-            buffer[position] = c;
-        }
-
-        position++;
-
-        // realocate buffer if size is exceeded
-        if (position >= bufsize)
-        {
-            bufsize += ASH_RL_BUFSIZE;
-            buffer = realloc(buffer, bufsize);
-            
-            if (!buffer)
-            {
-                fprintf(stderr, "ash: allocation error\n");
-                exit(EXIT_FAILURE);
-            }
-        }
-    }
+  return line;
 }
 
 char **ashSplitLine(char *line)
